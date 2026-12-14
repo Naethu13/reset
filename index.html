@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reset">
+<meta name="theme-color" content="#0e1116">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Reset</title>
+<style>
+:root{--bg:#0e1116;--card:#171b22;--line:#262c36;--txt:#e8ecf1;--mut:#8b95a3;--acc:#4ade80;--red:#f87171;--amb:#fbbf24}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 84px)}
+h1{font-size:22px;margin:4px 0 14px}
+h2{font-size:15px;color:var(--mut);font-weight:600;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.big{font-size:64px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.stat{background:#11151b;border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--mut)}
+button{font:inherit;border:0;border-radius:14px;padding:14px;color:var(--txt);background:#232935;width:100%;font-weight:600}
+button:active{transform:scale(.98)}
+.b-acc{background:var(--acc);color:#06240f}
+.b-amb{background:var(--amb);color:#2b1d00}
+.b-red{background:transparent;border:1px solid #4a2a2a;color:var(--red)}
+.b-sm{padding:8px 12px;width:auto;font-size:14px;border-radius:10px}
+.bar{height:10px;background:#11151b;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal div{aspect-ratio:1;border-radius:7px;background:#11151b;font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.cal .g{background:#1d4d31;color:#bff5d0}.cal .r{background:#5a2323;color:#ffd0d0}.cal .t{outline:2px solid var(--txt)}
+.cal .h{background:none;font-weight:600}
+ul{margin:0;padding:0;list-style:none}
+li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+li:last-child{border:0}
+input,textarea,select{font:inherit;width:100%;background:#11151b;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px}
+textarea{min-height:70px;resize:vertical}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(14,17,22,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border-radius:0;color:var(--mut);font-size:12px;padding:10px 0 8px}
+nav button.on{color:var(--acc)}
+nav svg{display:block;margin:0 auto 2px;width:24px;height:24px}
+.view{display:none}.view.on{display:block}
+.ov{position:fixed;inset:0;background:rgba(5,7,10,.97);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);z-index:10;overflow:auto}
+.ov.on{display:flex}
+.breath{width:200px;height:200px;border-radius:50%;margin:20px auto;background:radial-gradient(circle,#4ade8055,#4ade8011);border:2px solid var(--acc);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;transition:transform 4s ease-in-out}
+.tip{background:var(--card);border-radius:12px;padding:12px;margin:6px 0;font-size:15px}
+.ms{display:flex;flex-wrap:wrap;gap:8px}
+.ms span{padding:6px 10px;border-radius:999px;background:#11151b;font-size:13px;color:var(--mut)}
+.ms span.ok{background:#1d4d31;color:#bff5d0}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);background:var(--acc);color:#06240f;padding:10px 16px;border-radius:12px;font-weight:600;display:none;z-index:20;white-space:nowrap}
+.muted{color:var(--mut);font-size:14px}
+.x{background:none;color:var(--mut);width:auto;padding:4px 8px}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <h1>Reset</h1>
+  <div class="card">
+    <h2>Aktuelle Serie</h2>
+    <div class="big" id="days">0</div>
+    <div class="sub" id="daysLbl">Tage</div>
+    <div class="sub" id="hms" style="margin-top:6px;font-variant-numeric:tabular-nums">0 h 0 min 0 s</div>
+    <div style="margin-top:14px" class="sub" id="nextLbl">Nächstes Ziel</div>
+    <div class="bar"><i id="nextBar" style="width:0"></i></div>
+  </div>
+  <div class="row" style="margin-bottom:14px">
+    <div class="stat"><b id="sBest">0</b><span>Rekord (Tage)</span></div>
+    <div class="stat"><b id="sUrges">0</b><span>Drang besiegt</span></div>
+    <div class="stat"><b id="sClean">0</b><span>Tage clean gesamt</span></div>
+  </div>
+  <button class="b-amb" id="btnUrge" style="margin-bottom:10px">Ich habe gerade Drang</button>
+  <button class="b-red" id="btnRelapse">Rückfall eintragen</button>
+  <div class="card" style="margin-top:14px">
+    <h2>Warum ich das mache</h2>
+    <ul id="homeReasons"></ul>
+  </div>
+</section>
+
+<!-- VERLAUF -->
+<section class="view" id="v-hist">
+  <h1>Verlauf</h1>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <button class="b-sm" id="calPrev">‹</button><b id="calTitle"></b><button class="b-sm" id="calNext">›</button>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="muted" style="margin-top:10px">Grün = clean, Rot = Rückfall</div>
+  </div>
+  <div class="card">
+    <h2>Meilensteine</h2>
+    <div class="ms" id="ms"></div>
+  </div>
+  <div class="card">
+    <h2>Einträge</h2>
+    <ul id="log"></ul>
+  </div>
+</section>
+
+<!-- GRÜNDE -->
+<section class="view" id="v-why">
+  <h1>Gründe & Trigger</h1>
+  <div class="card">
+    <h2>Meine Gründe</h2>
+    <ul id="reasons"></ul>
+    <div class="row" style="margin-top:10px">
+      <input id="reasonIn" placeholder="Neuer Grund…">
+      <button class="b-sm b-acc" id="reasonAdd" style="flex:0">+</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Häufigste Trigger</h2>
+    <ul id="trig"></ul>
+  </div>
+</section>
+
+<!-- EINSTELLUNGEN -->
+<section class="view" id="v-set">
+  <h1>Einstellungen</h1>
+  <div class="card">
+    <h2>Startzeitpunkt</h2>
+    <p class="muted" style="margin-top:0">Falls du schon länger clean bist, hier den Beginn der Serie setzen.</p>
+    <input type="datetime-local" id="startIn">
+    <button style="margin-top:10px" id="startSave">Speichern</button>
+  </div>
+  <div class="card">
+    <h2>Backup</h2>
+    <p class="muted" style="margin-top:0">Daten liegen nur auf diesem Gerät. Ab und zu sichern.</p>
+    <button id="exp" style="margin-bottom:10px">Backup exportieren</button>
+    <button id="impBtn">Backup importieren</button>
+    <input type="file" id="imp" accept=".json,application/json" style="display:none">
+  </div>
+  <div class="card">
+    <button class="b-red" id="wipe">Alle Daten löschen</button>
+  </div>
+</section>
+
+<!-- DRANG-OVERLAY -->
+<div class="ov" id="ovUrge">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b style="font-size:20px">Durchatmen</b><button class="x" id="urgeClose">Schliessen</button>
+  </div>
+  <p class="muted" style="text-align:center;margin:10px 0 0">Der Drang geht in ein paar Minuten vorbei. Atme mit dem Kreis.</p>
+  <div class="breath" id="breath">Einatmen</div>
+  <div style="text-align:center;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums" id="urgeTimer">5:00</div>
+  <div style="margin:14px 0 6px" class="muted">Jetzt sofort:</div>
+  <div id="tips"></div>
+  <div style="margin:14px 0 6px" class="muted">Deine Gründe:</div>
+  <div id="urgeReasons"></div>
+  <textarea id="urgeNote" placeholder="Was hat den Drang ausgelöst? (optional)" style="margin-top:12px"></textarea>
+  <button class="b-acc" id="urgeDone" style="margin-top:12px">Geschafft – Drang besiegt</button>
+</div>
+
+<!-- RÜCKFALL-OVERLAY -->
+<div class="ov" id="ovRel">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b style="font-size:20px">Rückfall eintragen</b><button class="x" id="relClose">Abbrechen</button>
+  </div>
+  <p class="muted">Passiert. Wichtig ist, was du daraus lernst. Deine gesamten clean Tage bleiben gezählt.</p>
+  <label class="muted">Trigger</label>
+  <select id="relTrig" style="margin:6px 0 12px">
+    <option>Langeweile</option><option>Stress</option><option>Müdigkeit / spät nachts</option><option>Allein</option><option>Social Media</option><option>Einsamkeit</option><option>Frust / schlechte Laune</option><option>Anderes</option>
+  </select>
+  <label class="muted">Notiz (optional)</label>
+  <textarea id="relNote" placeholder="Was mache ich nächstes Mal anders?" style="margin:6px 0 12px"></textarea>
+  <button class="b-red" id="relSave">Serie neu starten</button>
+</div>
+
+<nav>
+  <button class="on" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Serie</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Verlauf</button>
+  <button data-v="why"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>Gründe</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4z"/></svg>Mehr</button>
+</nav>
+
+<script>
+const KEY='reset-v1', DAY=864e5;
+const MS=[1,3,7,14,21,30,45,60,90,120,180,270,365,500,730,1000];
+const TIPS=['Handy weglegen und den Raum verlassen','20 Liegestütze oder Kniebeugen','Kalt duschen oder Gesicht kalt waschen','Rausgehen – 10 Minuten spazieren','Jemandem schreiben oder anrufen','Ein Glas Wasser trinken','Wenn es spät ist: Handy ausserhalb vom Zimmer laden und schlafen'];
+const DEF_REASONS=['Mehr Energie und Fokus','Besser schlafen','Mehr Selbstkontrolle'];
+
+let S=load();
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.start)return d}catch(e){}return{start:Date.now(),relapses:[],urges:[],reasons:DEF_REASONS.slice(),best:0}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern fehlgeschlagen')}}
+save();
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const fmtDate=t=>new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)}
+
+function cur(){return Date.now()-S.start}
+function best(){return Math.max(S.best||0,cur())}
+function totalClean(){ // Summe aller Serien
+  let sum=cur();S.relapses.forEach(r=>sum+=r.streak||0);return sum}
+
+function tick(){
+  const ms=cur(),d=Math.floor(ms/DAY);
+  $('days').textContent=d;$('daysLbl').textContent=d===1?'Tag':'Tage';
+  const h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);
+  $('hms').textContent=h+' h '+m+' min '+s+' s';
+  const next=MS.find(x=>x>d)||d+100,prev=[0,...MS].filter(x=>x<=d).pop();
+  $('nextLbl').textContent='Nächstes Ziel: '+next+(next===1?' Tag':' Tage');
+  $('nextBar').style.width=Math.min(100,(ms/DAY-prev)/(next-prev)*100)+'%';
+  $('sBest').textContent=Math.floor(best()/DAY);
+  $('sUrges').textContent=S.urges.length;
+  $('sClean').textContent=Math.floor(totalClean()/DAY);
+}
+
+function renderReasons(){
+  $('homeReasons').innerHTML=S.reasons.length?S.reasons.map(r=>'<li>'+esc(r)+'</li>').join(''):'<li class="muted">Unter „Gründe“ hinzufügen</li>';
+  $('reasons').innerHTML=S.reasons.map((r,i)=>'<li><span>'+esc(r)+'</span><button class="x" data-del="'+i+'">✕</button></li>').join('');
+  $('urgeReasons').innerHTML=S.reasons.map(r=>'<div class="tip">'+esc(r)+'</div>').join('');
+}
+$('reasons').onclick=e=>{const i=e.target.dataset.del;if(i!==undefined){S.reasons.splice(+i,1);save();renderReasons()}};
+$('reasonAdd').onclick=()=>{const v=$('reasonIn').value.trim();if(!v)return;S.reasons.push(v);$('reasonIn').value='';save();renderReasons()};
+$('reasonIn').onkeydown=e=>{if(e.key==='Enter')$('reasonAdd').click()};
+
+// Kalender
+let calOff=0;
+function renderCal(){
+  const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOff,1);
+  $('calTitle').textContent=base.toLocaleDateString('de-CH',{month:'long',year:'numeric'});
+  const rel=new Set(S.relapses.map(r=>dkey(r.ts)));
+  const first=Math.min(S.start,...S.relapses.map(r=>r.ts-(r.streak||0)));
+  const firstDay=new Date(first);firstDay.setHours(0,0,0,0);
+  let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>'<div class="h">'+x+'</div>').join('');
+  const pad=(base.getDay()+6)%7;for(let i=0;i<pad;i++)h+='<div style="background:none"></div>';
+  const n=new Date(base.getFullYear(),base.getMonth()+1,0).getDate(),today=dkey(Date.now());
+  for(let i=1;i<=n;i++){
+    const d=new Date(base.getFullYear(),base.getMonth(),i),k=dkey(d);let c='';
+    if(rel.has(k))c='r';else if(d>=firstDay&&d<=now)c='g';
+    if(k===today)c+=' t';
+    h+='<div class="'+c+'">'+i+'</div>';
+  }
+  $('cal').innerHTML=h;
+}
+$('calPrev').onclick=()=>{calOff--;renderCal()};
+$('calNext').onclick=()=>{if(calOff<0){calOff++;renderCal()}};
+
+function renderHist(){
+  renderCal();
+  const b=Math.floor(best()/DAY);
+  $('ms').innerHTML=MS.map(x=>'<span class="'+(b>=x?'ok':'')+'">'+x+' T</span>').join('');
+  const items=[...S.relapses.map(r=>({t:r.ts,h:'<span style="color:var(--red)">Rückfall</span> nach '+Math.floor((r.streak||0)/DAY)+' T · '+esc(r.trigger||'')+(r.note?'<br><span class="muted">'+esc(r.note)+'</span>':'')})),
+    ...S.urges.map(u=>({t:u.ts,h:'<span style="color:var(--acc)">Drang besiegt</span>'+(u.note?'<br><span class="muted">'+esc(u.note)+'</span>':'')}))]
+    .sort((a,b)=>b.t-a.t).slice(0,50);
+  $('log').innerHTML=items.length?items.map(i=>'<li><div>'+i.h+'</div><span class="muted" style="white-space:nowrap;font-size:12px">'+fmtDate(i.t)+'</span></li>').join(''):'<li class="muted">Noch keine Einträge</li>';
+  const cnt={};S.relapses.forEach(r=>{if(r.trigger)cnt[r.trigger]=(cnt[r.trigger]||0)+1});
+  const arr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  $('trig').innerHTML=arr.length?arr.map(([k,v])=>'<li><span>'+esc(k)+'</span><b>'+v+'×</b></li>').join(''):'<li class="muted">Noch keine Daten</li>';
+}
+
+// Navigation
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+  if(b.dataset.v==='hist'||b.dataset.v==='why')renderHist();
+  if(b.dataset.v==='set')setStartIn();
+  window.scrollTo(0,0);
+});
+
+// Drang-Modus
+let uT,bT,uEnd;
+$('btnUrge').onclick=()=>{
+  $('tips').innerHTML=TIPS.sort(()=>Math.random()-.5).slice(0,3).map(t=>'<div class="tip">'+t+'</div>').join('');
+  $('urgeNote').value='';$('ovUrge').classList.add('on');uEnd=Date.now()+3e5;
+  const br=$('breath');let ph=0;const P=[['Einatmen',1.35],['Halten',1.35],['Ausatmen',1],['Halten',1]];
+  const step=()=>{br.textContent=P[ph][0];br.style.transform='scale('+P[ph][1]+')';ph=(ph+1)%4};step();bT=setInterval(step,4000);
+  const tt=()=>{const r=Math.max(0,uEnd-Date.now());$('urgeTimer').textContent=Math.floor(r/6e4)+':'+String(Math.floor(r%6e4/1e3)).padStart(2,'0')};tt();uT=setInterval(tt,500);
+};
+function closeUrge(){clearInterval(uT);clearInterval(bT);$('ovUrge').classList.remove('on')}
+$('urgeClose').onclick=closeUrge;
+$('urgeDone').onclick=()=>{S.urges.push({ts:Date.now(),note:$('urgeNote').value.trim()});save();closeUrge();tick();toast('Stark. Drang besiegt 💪')};
+
+// Rückfall
+$('btnRelapse').onclick=()=>{$('relNote').value='';$('ovRel').classList.add('on')};
+$('relClose').onclick=()=>$('ovRel').classList.remove('on');
+$('relSave').onclick=()=>{
+  const now=Date.now(),streak=now-S.start;
+  S.best=Math.max(S.best||0,streak);
+  S.relapses.push({ts:now,streak,trigger:$('relTrig').value,note:$('relNote').value.trim()});
+  S.start=now;save();$('ovRel').classList.remove('on');tick();toast('Neue Serie gestartet. Weiter geht’s.');
+};
+
+// Einstellungen
+function setStartIn(){const d=new Date(S.start);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('startIn').value=d.toISOString().slice(0,16)}
+$('startSave').onclick=()=>{const v=$('startIn').value;if(!v)return;const t=new Date(v).getTime();if(t>Date.now())return toast('Datum liegt in der Zukunft');S.start=t;save();tick();toast('Gespeichert')};
+$('exp').onclick=async()=>{
+  const json=JSON.stringify(S,null,2),name='reset-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  const file=new File([json],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();
+};
+$('impBtn').onclick=()=>$('imp').click();
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.start)throw 0;S=Object.assign({relapses:[],urges:[],reasons:[],best:0},d);save();renderReasons();tick();toast('Backup geladen')}catch(x){toast('Ungültige Datei')}};r.readAsText(f);e.target.value=''};
+$('wipe').onclick=()=>{if(confirm('Wirklich alle Daten löschen?')){localStorage.removeItem(KEY);S=load();save();renderReasons();tick();toast('Gelöscht')}};
+
+renderReasons();tick();setInterval(tick,1000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
